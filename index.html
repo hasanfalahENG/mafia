@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حكم المافيا">
+<meta name="description" content="مساعد الحكم بلعبة المافيا: الأدوار، الليل، النقاش، التصويت والسجل.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>حكم المافيا</title>
+<style>
+:root {
+  --bg: #0b0c10;
+  --s1: #14161c;
+  --s2: #1c1f27;
+  --s3: #272b36;
+  --line: #2b303b;
+  --tx: #f4f5f7;
+  --mu: #9ba3b1;
+  --gold: #e5b453;
+  --gold-d: #3b3018;
+  --red: #ef5350;
+  --red-d: #3a1a1a;
+  --green: #36c07e;
+  --green-d: #12301f;
+  --violet: #a98bff;
+  --blue: #5fa8ff;
+  --night: #7b86ff;
+  --r: 14px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  overscroll-behavior-y: contain;
+}
+body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+body.noscroll { overflow: hidden; }
+input { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+h2 { font-size: 19px; margin: 18px 2px 10px; display: flex; align-items: center; gap: 8px; }
+h3 { font-size: 16px; margin: 22px 2px 8px; color: var(--mu); font-weight: 700; }
+.mu { color: var(--mu); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+.sp { flex: 1; }
+bdi { unicode-bidi: isolate; }
+
+#app { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* header */
+#top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background: rgba(11, 12, 16, .94);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ttl { display: flex; flex-direction: column; line-height: 1.25; }
+.ttl .r { font-weight: 800; font-size: 18px; }
+.ttl .ph { font-size: 13px; color: var(--gold); font-weight: 700; }
+body.night .ttl .ph { color: var(--night); }
+.ttl.home { font-size: 20px; font-weight: 800; }
+.ib {
+  min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--s1); font-size: 19px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
+}
+.ib.txt { font-size: 15px; font-weight: 700; gap: 4px; }
+.ib:disabled { opacity: .35; }
+
+/* main + bottom bar */
+#view { flex: 1; padding: 10px 14px 140px; }
+#bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+  display: flex; gap: 8px; max-width: 560px; margin: 0 auto;
+  padding: 18px 14px calc(env(safe-area-inset-bottom) + 12px);
+  background: linear-gradient(to top, var(--bg) 70%, rgba(11, 12, 16, 0));
+}
+#bar:empty { display: none; }
+
+/* buttons */
+.btn {
+  min-height: 54px; border-radius: 14px; border: 0; padding: 10px 16px;
+  font-size: 18px; font-weight: 800; background: var(--s2); color: var(--tx); flex: 1;
+}
+.btn.wide { width: 100%; }
+.btn.primary { background: var(--gold); color: #1b1404; }
+.btn.danger { background: var(--red); color: #fff; }
+.btn.ghost { background: var(--s2); border: 1px solid var(--line); }
+.btn.link { background: none; min-height: 40px; font-size: 15px; color: var(--gold); flex: 0 0 auto; padding: 6px 10px; font-weight: 700; }
+.btn.sm { min-height: 40px; font-size: 15px; padding: 6px 14px; flex: 0 0 auto; border-radius: 11px; }
+.btn.warn { background: #4a3a12; color: #ffd77a; border: 1px solid #6b5418; }
+.btn:disabled { opacity: .4; }
+.btn:active:not(:disabled), .nm:active:not(:disabled), .ib:active:not(:disabled) { transform: scale(.98); }
+.btn.pulse { animation: pulse 1s ease-in-out 4; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(229, 180, 83, .35); } }
+.row2 { display: flex; gap: 8px; margin: 10px 0; }
+
+/* moderator script */
+.say {
+  background: #1b1810; border: 1px solid #45391b; border-inline-start: 4px solid var(--gold);
+  border-radius: var(--r); padding: 10px 14px 12px; margin: 10px 0;
+}
+.say-l { font-size: 13px; color: var(--gold); font-weight: 800; margin-bottom: 2px; }
+.say-t { font-size: 22px; font-weight: 800; line-height: 1.45; }
+.say-t + .say-t { margin-top: 2px; }
+.info {
+  background: var(--s1); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 10px 14px; color: #c9ced8; font-size: 15px; margin: 10px 0;
+}
+.note {
+  background: #241d10; border: 1px solid #4e3e17; border-radius: 12px; padding: 8px 12px;
+  margin: 10px 0; font-weight: 700; color: #ffd77a;
+}
+.who {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  background: var(--red-d); color: #ffb3b1; border: 1px solid #5a2626;
+  border-radius: 999px; padding: 6px 14px; font-weight: 800; margin: 6px 0 2px;
+}
+.who.doc { background: var(--green-d); color: #8ff0c0; border-color: #1f5a3b; }
+.who.sh { background: #221c3a; color: #cdbbff; border-color: #3e3370; }
+.cnt { font-size: 14px; color: var(--mu); font-weight: 700; }
+
+/* name buttons */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nm {
+  position: relative; min-height: 60px; border-radius: 14px; background: var(--s2);
+  border: 2px solid transparent; font-size: 18px; font-weight: 800; padding: 8px 10px; line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.nm small { display: block; font-size: 12px; color: var(--mu); font-weight: 600; }
+.nm.on { border-color: var(--gold); background: var(--gold-d); }
+.nm.on::after {
+  content: "✓"; position: absolute; top: 4px; inset-inline-start: 8px; font-size: 14px; color: var(--gold);
+}
+.nm:disabled { opacity: .32; }
+
+/* shayeb sign */
+.sign {
+  text-align: center; border-radius: 20px; padding: 18px 12px 20px; margin: 14px 0;
+  background: var(--s1); border: 2px solid var(--line);
+}
+.sign .se { font-size: 110px; line-height: 1.1; }
+.sign .st { font-size: 34px; font-weight: 900; }
+.sign .sn { font-size: 18px; color: var(--mu); margin-top: 4px; }
+.sign.s-mafia { border-color: var(--red); background: var(--red-d); }
+.sign.s-clean { border-color: #3c4250; }
+.sign.s-doctor { border-color: var(--green); background: var(--green-d); }
+
+/* morning announcement */
+.ann {
+  border-radius: 18px; padding: 14px 16px; margin: 12px 0;
+  background: linear-gradient(160deg, #1a2333, #141821); border: 1px solid #2d3b55;
+}
+.ann-l { font-size: 13px; font-weight: 800; color: var(--blue); }
+.ann-t { font-size: 25px; font-weight: 900; line-height: 1.4; margin-top: 4px; }
+.card { background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin: 10px 0; }
+.det { font-size: 15px; color: #c9ced8; }
+.det div + div { margin-top: 4px; }
+.det-h { font-size: 13px; color: var(--mu); font-weight: 800; margin-bottom: 4px; }
+.card.ok { text-align: center; font-weight: 800; font-size: 19px; color: #8ff0c0; border-color: #1f5a3b; background: var(--green-d); }
+
+/* timer */
+.tbox { background: var(--s1); border: 1px solid var(--line); border-radius: 18px; padding: 8px 12px 12px; margin: 10px 0; text-align: center; }
+.tm { font-size: 76px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: 1px; direction: ltr; }
+.tm.done { color: var(--red); }
+.tdone { min-height: 22px; font-weight: 800; color: var(--red); }
+.tctl { display: flex; gap: 8px; margin-top: 4px; }
+.tbox.flash { animation: flash .5s ease-in-out 8; }
+@keyframes flash { 50% { background: #5a1c1c; border-color: var(--red); } }
+
+/* speaking */
+.spk { text-align: center; margin: 8px 0 0; }
+.spk-n { font-size: 34px; font-weight: 900; line-height: 1.3; }
+.order { margin: 4px 0; padding-inline-start: 26px; }
+.order li { padding: 6px 4px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.order li.cur { color: var(--gold); }
+.order li.cur::after { content: "  ← هسه"; font-size: 13px; }
+.order li.past { color: var(--mu); }
+.order li.past::after { content: "  ✓"; }
+.order li.gone { color: #5d6472; text-decoration: line-through; }
+
+/* voting */
+.vstat {
+  position: sticky; top: calc(env(safe-area-inset-top) + 61px); z-index: 3;
+  text-align: center; font-size: 17px; margin: 6px -14px 10px; padding: 6px 14px; color: #c9ced8;
+  background: rgba(11, 12, 16, .96); border-bottom: 1px solid var(--line);
+}
+.vstat b { color: var(--tx); font-size: 20px; }
+.vstat.warn { color: #ffb3b1; }
+.vstat.full { color: #8ff0c0; }
+.votes { display: flex; flex-direction: column; gap: 7px; }
+.vr { display: flex; align-items: stretch; gap: 7px; }
+.vadd {
+  flex: 1; min-height: 56px; border-radius: 14px; border: 2px solid transparent; background: var(--s2);
+  text-align: start; padding: 8px 14px; font-size: 18px; font-weight: 800;
+}
+.vr.has .vadd { border-color: #5b4a22; background: #221d12; }
+.vr.skip .vadd { color: #c9ced8; }
+.vc {
+  min-width: 56px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+}
+.vr.has .vc { color: var(--gold); border-color: #5b4a22; }
+.vmin { width: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--s1); font-size: 26px; font-weight: 900; }
+.vmin:disabled { opacity: .3; }
+
+/* vote result */
+.res { text-align: center; border-radius: 18px; padding: 14px; margin: 10px 0; background: var(--red-d); border: 1px solid #5a2626; }
+.res.tie { background: #222033; border-color: #3e3a63; }
+.res.skip { background: var(--s1); border-color: var(--line); }
+.res-h { font-size: 14px; font-weight: 800; color: var(--mu); }
+.res-n { font-size: 30px; font-weight: 900; line-height: 1.35; }
+.tally { font-size: 15px; color: #c9ced8; }
+.tally div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--line); }
+
+/* reveal */
+.rvs { display: flex; flex-direction: column; gap: 8px; }
+.rv { display: flex; align-items: center; gap: 10px; border-radius: 14px; padding: 12px 14px; background: var(--s1); border: 1px solid var(--line); }
+.rv-n { font-size: 20px; font-weight: 900; flex: 1; }
+.rv-t { font-size: 20px; font-weight: 900; padding: 2px 12px; border-radius: 999px; }
+.rv.m .rv-t { background: var(--red-d); color: #ffb3b1; }
+.rv.t .rv-t { background: var(--green-d); color: #8ff0c0; }
+.rv-h { font-size: 12px; color: var(--mu); width: 100%; }
+.rv { flex-wrap: wrap; }
+
+/* game over */
+.win { text-align: center; border-radius: 22px; padding: 22px 14px; margin: 12px 0; }
+.win.town { background: linear-gradient(160deg, #12301f, #0f1a14); border: 1px solid #1f5a3b; }
+.win.maf { background: linear-gradient(160deg, #3a1a1a, #1a1010); border: 1px solid #5a2626; }
+.win-e { font-size: 64px; line-height: 1.1; }
+.win-t { font-size: 32px; font-weight: 900; }
+.win-r { color: #c9ced8; margin-top: 4px; }
+
+/* role tags + player rows */
+.tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--s3); color: #c9ced8; white-space: nowrap; }
+.tag.rm { background: var(--red-d); color: #ffb3b1; }
+.tag.rd { background: var(--green-d); color: #8ff0c0; }
+.tag.rs { background: #221c3a; color: #cdbbff; }
+.tag.rc { background: #1f2633; color: #a9c4ff; }
+.tag.ru { background: var(--s3); color: var(--mu); }
+.tag.rq { background: #2a2414; color: #ffd77a; }
+.tag.rw { background: #3a2c0c; color: #ffd77a; }
+.pl { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.pl-m { flex: 1; min-width: 0; }
+.pl-n { font-size: 18px; font-weight: 800; }
+.pl-s { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; margin-top: 2px; }
+.pl.out .pl-n { color: #6d7482; text-decoration: line-through; }
+
+/* log */
+.lg { margin: 8px 0 14px; }
+.lg-h { font-size: 13px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+.lg-i { font-size: 15px; padding: 5px 10px; border-inline-start: 3px solid var(--line); margin: 3px 0; color: #d6dae2; }
+.lg-i.k-n { border-color: var(--night); }
+.lg-i.k-m { border-color: var(--blue); }
+.lg-i.k-v { border-color: var(--gold); }
+.lg-i.k-r { border-color: var(--green); }
+.lg-i.k-x { border-color: var(--red); }
+.lg-i.k-e { border-color: var(--green); font-weight: 900; }
+
+/* setup */
+.hero { text-align: center; margin: 14px 0 8px; }
+.hero-e { font-size: 50px; line-height: 1.1; }
+.hero-t { font-size: 26px; font-weight: 900; }
+.add { display: flex; gap: 8px; margin: 14px 0 6px; }
+.add input {
+  flex: 1; min-width: 0; height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--s1);
+  color: var(--tx); font: inherit; font-size: 18px; padding: 0 14px; outline: none;
+}
+.add input:focus { border-color: var(--gold); }
+.add .btn { flex: 0 0 auto; }
+.err { color: #ffb3b1; font-weight: 700; margin: 6px 2px; }
+.selbar { display: flex; align-items: center; gap: 4px; margin: 14px 2px 6px; }
+.roster { display: flex; flex-direction: column; gap: 6px; }
+.rs { display: flex; gap: 6px; }
+.rs-b {
+  flex: 1; display: flex; align-items: center; gap: 12px; min-height: 52px; border-radius: 13px;
+  border: 1px solid var(--line); background: var(--s1); padding: 6px 12px; font-size: 18px; font-weight: 700; text-align: start;
+}
+.chk {
+  width: 26px; height: 26px; border-radius: 8px; border: 2px solid #4a505d; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 16px; color: #1b1404; flex: 0 0 auto;
+}
+.rs.on .rs-b { border-color: #5b4a22; background: #1d1a12; }
+.rs.on .chk { background: var(--gold); border-color: var(--gold); }
+.rs:not(.on) .rs-b { color: var(--mu); }
+.rs-x { width: 48px; border-radius: 13px; border: 1px solid var(--line); background: var(--s1); color: var(--mu); font-size: 16px; }
+.off { margin: 18px 2px 0; text-align: center; font-size: 14px; }
+.off-ok { color: #8ff0c0; font-weight: 800; }
+
+/* settings */
+.set { margin: 14px 0; }
+.set-l { font-weight: 800; margin-bottom: 6px; }
+.set-h { font-size: 13px; color: var(--mu); margin-top: 4px; }
+.stp { display: flex; align-items: center; gap: 8px; }
+.stp .v { flex: 1; text-align: center; font-size: 20px; font-weight: 900; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.stp .btn { flex: 0 0 56px; }
+.opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--s1); padding: 8px 12px; margin: 6px 0; text-align: start; font-weight: 700; }
+.opt .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4a505d; flex: 0 0 auto; }
+.opt.on { border-color: #5b4a22; background: #1d1a12; }
+.opt.on .dot { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 45%, transparent 50%); }
+
+/* sheet + modal + toast */
+#sheet { position: fixed; inset: 0; z-index: 20; }
+.sh-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); }
+.sh-p {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column; background: #111318; border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom);
+}
+.sh-p.anim { animation: up .18s ease-out; }
+@keyframes up { from { transform: translateY(40px); } }
+.sh-top { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+.sh-t { font-size: 19px; font-weight: 900; }
+.sh-t .cnt { margin-inline-start: 6px; }
+.sh-b { overflow-y: auto; padding: 6px 14px 18px; -webkit-overflow-scrolling: touch; }
+#modal { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; padding: 18px; }
+#modal[hidden], #sheet[hidden] { display: none; }
+.mbox { width: 100%; max-width: 420px; background: #15171d; border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+.mbox h3 { color: var(--tx); font-size: 20px; margin: 4px 0 8px; }
+.mopts { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+#toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translateX(-50%) translateY(20px);
+  background: #262a35; color: var(--tx); border: 1px solid var(--line); padding: 10px 18px; border-radius: 999px;
+  font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 40; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <main id="view"></main>
+</div>
+<footer id="bar"></footer>
+<div id="sheet" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">التطبيق يحتاج تشغيل الجافاسكربت بالمتصفح.</p></noscript>
+<script>
+/* حكم المافيا — منطق اللعبة (بدون واجهة)
+ * Roles: c = citizen, d = doctor, sh = shayeb (detective), mk = kill mafia,
+ * ms = silence mafia, m = mafia whose card type is not known yet (night 1 only).
+ * Deck: 1 mk, 1 ms, 1 d, 1 sh, the rest citizens.
+ */
+(function (root) {
+  'use strict';
+
+  var ROLE = {
+    c: 'مواطن',
+    d: 'الدكتور',
+    sh: 'الشايب',
+    mk: 'مافيا القتل',
+    ms: 'مافيا التسكيت',
+    m: 'مافيا'
+  };
+  var SIGN = {
+    mafia: { e: '👍', t: 'مافيا' },
+    clean: { e: '👎🏻', t: 'مو مافيا' },
+    doctor: { e: '➕', t: 'دكتور' }
+  };
+  var HOW = { killed: 'انقتل', voted: 'طلع بالتصويت', expelled: 'انطرد' };
+  var MIN_PLAYERS = 6;
+
+  var E = { ROLE: ROLE, SIGN: SIGN, HOW: HOW, MIN_PLAYERS: MIN_PLAYERS };
+
+  /* Random source; tests replace it to get a fixed order. */
+  E.rand = function (n) {
+    try {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        var a = new Uint32Array(1);
+        crypto.getRandomValues(a);
+        return a[0] % n;
+      }
+    } catch (e) { /* fall through */ }
+    return Math.floor(Math.random() * n);
+  };
+
+  /* ---------- small helpers ---------- */
+  function byId(g, id) {
+    for (var i = 0; i < g.players.length; i++) if (g.players[i].id === id) return g.players[i];
+    return null;
+  }
+  function isAlive(p) { return !!p && !p.out; }
+  function isMafia(p) { return !!p && (p.role === 'mk' || p.role === 'ms' || p.role === 'm'); }
+  function alive(g) { return g.players.filter(isAlive); }
+  function holder(g, role) {
+    for (var i = 0; i < g.players.length; i++) if (g.players[i].role === role) return g.players[i];
+    return null;
+  }
+  function aliveHolder(g, role) { var h = holder(g, role); return isAlive(h) ? h : null; }
+  function mafiaCardsLeft(g) { return 2 - g.players.filter(isMafia).length; }
+  function pendingM(g) { return g.players.filter(function (p) { return p.role === 'm'; }); }
+  function nameOf(g, id) { var p = byId(g, id); return p ? p.name : '؟'; }
+  function need(g, phase) { if (g.phase !== phase) throw new Error('phase is ' + g.phase + ', not ' + phase); }
+  function log(g, kind, text) { g.log.push({ r: g.round, k: kind, t: text }); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = E.rand(i + 1), t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function freshNight() {
+    return { identified: {}, killerChosen: false, killer: null, silencer: null, doctorFake: false, shayebFake: false, sign: null };
+  }
+  function freshDay() {
+    return { morning: null, silenced: null, order: [], speaker: 0, attempt: 0, vote: { counts: {}, skip: 0 }, result: null };
+  }
+
+  /* ---------- new game ---------- */
+  E.newGame = function (names, opts) {
+    opts = opts || {};
+    if (!names || names.length < MIN_PLAYERS) throw new Error('need at least ' + MIN_PLAYERS + ' players');
+    var players = names.map(function (name, i) {
+      return { id: 'p' + (i + 1), name: String(name), role: null, out: null, warnings: 0, silencedEver: false };
+    });
+    return {
+      v: 1,
+      startedAt: Date.now(),
+      players: players,
+      round: 1,
+      phase: 'night_start',
+      rolesKnown: false,
+      doctorMode: opts.doctorMode === 'noConsecutive' ? 'noConsecutive' : 'once',
+      night: freshNight(),
+      day: freshDay(),
+      saves: [],
+      silences: [],
+      reveal: [],
+      log: [],
+      winner: null,
+      endReason: ''
+    };
+  };
+
+  /* ---------- who acts tonight ---------- */
+  // If one mafia is out, the other one does both the killing and the silencing.
+  E.actingKiller = function (g) { return aliveHolder(g, 'mk') || aliveHolder(g, 'ms'); };
+  E.actingSilencer = function (g) { return aliveHolder(g, 'ms') || aliveHolder(g, 'mk'); };
+  E.mafiaAlive = function (g) { return alive(g).filter(isMafia); };
+
+  /* ---------- who can be chosen ---------- */
+  E.identifyTargets = function (g) { return alive(g).filter(function (p) { return !p.role; }); };
+
+  E.killTargets = function (g) {
+    return alive(g).filter(function (p) { return !isMafia(p); }).map(function (p) { return { p: p, ok: true }; });
+  };
+
+  // Every player can be silenced once per game, the mafia themselves included.
+  E.silenceTargets = function (g) {
+    return alive(g).map(function (p) {
+      return { p: p, ok: !p.silencedEver, why: p.silencedEver ? 'تسكّت قبل' : '' };
+    });
+  };
+
+  // once: every player (the doctor too) can be treated once per game.
+  // noConsecutive: repeats are fine, but not the same player two rounds in a row.
+  E.saveTargets = function (g) {
+    var last = null;
+    for (var i = g.saves.length - 1; i >= 0; i--) {
+      if (g.saves[i].round === g.round - 1) { last = g.saves[i]; break; }
+    }
+    return alive(g).map(function (p) {
+      if (g.doctorMode === 'noConsecutive') {
+        var blocked = !!(last && last.id === p.id);
+        return { p: p, ok: !blocked, why: blocked ? 'تعالج الجولة الفاتتة' : '' };
+      }
+      var used = g.saves.some(function (s) { return s.id === p.id; });
+      return { p: p, ok: !used, why: used ? 'تعالج قبل' : '' };
+    });
+  };
+
+  E.askTargets = function (g) {
+    var sh = holder(g, 'sh');
+    return alive(g).filter(function (p) { return !sh || p.id !== sh.id; }).map(function (p) { return { p: p, ok: true }; });
+  };
+
+  E.signFor = function (p) {
+    if (isMafia(p)) return 'mafia';
+    if (p && p.role === 'd') return 'doctor';
+    return 'clean';
+  };
+
+  /* ---------- win checks ---------- */
+  function counts(g) {
+    var al = alive(g), m = al.filter(isMafia).length;
+    return { m: m, town: al.length - m, unknown: mafiaCardsLeft(g) };
+  }
+  // Checked any time something changes (expulsion, morning).
+  function checkNow(g) {
+    var c = counts(g);
+    if (c.unknown > 0) return null;
+    if (c.m === 0) return { winner: 'town', reason: 'طلعت كل المافيا' };
+    if (c.town <= c.m) return { winner: 'mafia', reason: 'بقى ' + c.town + ' مواطن ويا ' + c.m + ' مافيا' };
+    return null;
+  }
+  // A new round only starts if the citizens are at least two more than the mafia
+  // (1 mafia needs 3 citizens, 2 mafia need 4). Otherwise the mafia win.
+  function checkRoundStart(g) {
+    var c = counts(g);
+    if (c.unknown > 0) return null;
+    if (c.m === 0) return { winner: 'town', reason: 'طلعت كل المافيا' };
+    if (c.town < c.m + 2) {
+      return { winner: 'mafia', reason: 'بقى ' + c.town + ' مواطن ويا ' + c.m + ' مافيا، وما يكفون حتى تبدي جولة جديدة' };
+    }
+    return null;
+  }
+  function gameOver(g, w) {
+    g.winner = w.winner;
+    g.endReason = w.reason;
+    g.phase = 'game_over';
+    log(g, 'e', (w.winner === 'town' ? '🏆 فاز المواطنين: ' : '🏆 فازت المافيا: ') + w.reason);
+  }
+
+  function markOut(g, id, how) {
+    var p = byId(g, id);
+    if (!p || p.out) return;
+    p.out = { round: g.round, how: how };
+    if (g.day && g.day.silenced === id) g.day.silenced = null;
+  }
+
+  /* Moves past steps that no longer make sense (after an expulsion, for example). */
+  function resolve(g) {
+    for (var guard = 0; guard < 12; guard++) {
+      var ph = g.phase;
+      if (ph === 'mafia_identify' && mafiaCardsLeft(g) === 0) {
+        g.phase = pendingM(g).length >= 2 ? 'mafia_killer' : 'mafia_kill';
+      } else if (ph === 'mafia_killer') {
+        var pm = pendingM(g);
+        if (pm.length === 1) pm[0].role = holder(g, 'mk') ? 'ms' : 'mk';
+        if (pm.length < 2) g.phase = 'mafia_kill';
+      } else if (ph === 'doctor_identify' && holder(g, 'd')) {
+        g.phase = 'doctor';
+      } else if (ph === 'shayeb_identify' && holder(g, 'sh')) {
+        g.phase = 'shayeb';
+      }
+      if (g.phase === ph) break;
+    }
+  }
+
+  /* ---------- flow ---------- */
+  function afterNightStart(g) {
+    g.phase = g.round === 1 && mafiaCardsLeft(g) > 0 ? 'mafia_identify' : 'mafia_kill';
+    resolve(g);
+  }
+  function afterSilence(g) {
+    g.phase = holder(g, 'd') ? 'doctor' : 'doctor_identify';
+  }
+  function afterDoctor(g) {
+    g.phase = holder(g, 'sh') ? 'shayeb' : 'shayeb_identify';
+  }
+
+  function toMorning(g) {
+    if (!g.rolesKnown) {
+      g.players.forEach(function (p) { if (!p.role) p.role = 'c'; });
+      g.rolesKnown = true;
+    }
+    var n = g.night;
+    var K = n.kill && isAlive(byId(g, n.kill)) ? n.kill : null;
+    var S = n.save || null;
+    var saved = !!(K && S === K);
+    var killed = K && !saved ? K : null;
+    if (killed) markOut(g, killed, 'killed');
+    var Q = n.silence && isAlive(byId(g, n.silence)) ? n.silence : null;
+    var day = freshDay();
+    day.silenced = Q;
+    day.morning = { killed: killed, saved: saved ? K : null, silenced: Q };
+    g.day = day;
+    var parts = [];
+    if (killed) parts.push(nameOf(g, killed) + ' انقتل');
+    else if (saved) parts.push('اكو شخص انقتل والدكتور انقذه (' + nameOf(g, K) + ')');
+    else parts.push('محد انقتل');
+    if (Q) parts.push(nameOf(g, Q) + ' تسكّت');
+    log(g, 'm', '☀️ الصبح: ' + parts.join(' · '));
+    g.phase = 'morning';
+  }
+
+  function afterMorning(g) {
+    var w = checkNow(g);
+    if (w) { gameOver(g, w); return; }
+    var order = alive(g).filter(function (p) { return p.id !== g.day.silenced; }).map(function (p) { return p.id; });
+    g.day.order = shuffle(order);
+    g.day.speaker = 0;
+    g.phase = 'speaking';
+  }
+
+  function startVote(g) {
+    g.day.attempt = (g.day.attempt || 0) + 1;
+    g.day.vote = { counts: {}, skip: 0 };
+    g.day.result = null;
+    g.phase = 'voting';
+  }
+
+  function endRound(g) {
+    var prev = g.round;
+    g.round = prev + 1;
+    g.night = freshNight();
+    g.day = freshDay();
+    g.reveal = g.players.filter(function (p) { return p.out && p.out.round === prev; }).map(function (p) { return p.id; });
+    if (g.reveal.length) g.phase = 'reveal';
+    else afterReveal(g);
+  }
+
+  function afterReveal(g) {
+    if (g.phase === 'reveal' && g.reveal.length) {
+      log(g, 'r', '📢 الكشف: ' + g.reveal.map(function (id) {
+        var p = byId(g, id);
+        return p.name + ' ' + (isMafia(p) ? 'مافيا' : 'مواطن');
+      }).join('، '));
+    }
+    g.reveal = [];
+    var w = checkRoundStart(g);
+    if (w) { gameOver(g, w); return; }
+    g.phase = 'night_start';
+  }
+
+  /* Tally without changing anything. Skip wins only when it is higher than all the votes together. */
+  E.tallyOf = function (g) {
+    var v = g.day.vote, al = alive(g), cnt = {}, total = 0;
+    al.forEach(function (p) { var c = v.counts[p.id] || 0; cnt[p.id] = c; total += c; });
+    var skip = v.skip || 0, res;
+    if (skip > total) {
+      res = { type: 'skip' };
+    } else {
+      var max = 0;
+      al.forEach(function (p) { if (cnt[p.id] > max) max = cnt[p.id]; });
+      if (max === 0) {
+        res = { type: 'none' };
+      } else {
+        var tops = al.filter(function (p) { return cnt[p.id] === max; }).map(function (p) { return p.id; });
+        res = tops.length === 1
+          ? { type: 'single', id: tops[0], silenced: tops[0] === g.day.silenced }
+          : { type: 'tie', ids: tops };
+        res.max = max;
+      }
+    }
+    res.total = total;
+    res.skip = skip;
+    res.counts = cnt;
+    res.attempt = g.day.attempt;
+    return res;
+  };
+
+  /* Roles a player could still have, when he is expelled before his role is known. */
+  E.expelRoleOptions = function (g, p) {
+    if (p.role === 'm') return ['mk', 'ms'];
+    if (p.role) return [];
+    var opts = [];
+    var mafiaRoles = g.players.filter(isMafia).map(function (q) { return q.role; });
+    if (mafiaRoles.indexOf('m') < 0) {
+      if (mafiaRoles.indexOf('mk') < 0) opts.push('mk');
+      if (mafiaRoles.indexOf('ms') < 0) opts.push('ms');
+    }
+    if (!holder(g, 'd')) opts.push('d');
+    if (!holder(g, 'sh')) opts.push('sh');
+    var citizenSlots = g.players.length - 4 - g.players.filter(function (q) { return q.role === 'c'; }).length;
+    if (citizenSlots > 0) opts.push('c');
+    return opts;
+  };
+
+  /* ---------- actions ---------- */
+  var A = {};
+
+  A.next = function (g) {
+    switch (g.phase) {
+      case 'night_start': afterNightStart(g); return;
+      case 'shayeb_result': toMorning(g); return;
+      case 'morning': afterMorning(g); return;
+      case 'reveal': afterReveal(g); return;
+      case 'doctor':
+        if (!aliveHolder(g, 'd')) {
+          g.night.doctorFake = true;
+          log(g, 'n', '💉 الدكتور طالع من اللعبة، ناديناه عادي');
+          afterDoctor(g);
+          return;
+        }
+        break;
+      case 'shayeb':
+        if (!aliveHolder(g, 'sh')) {
+          g.night.shayebFake = true;
+          log(g, 'n', '👴 الشايب طالع من اللعبة، ناديناه عادي');
+          toMorning(g);
+          return;
+        }
+        break;
+    }
+    throw new Error('next is not allowed in ' + g.phase);
+  };
+
+  A.identifyMafia = function (g, a) {
+    need(g, 'mafia_identify');
+    var n = mafiaCardsLeft(g);
+    var ids = (a.ids || []).filter(function (id, i, arr) { return arr.indexOf(id) === i; });
+    if (n < 1 || ids.length !== n) throw new Error('pick exactly ' + n);
+    var ps = ids.map(function (id) { return byId(g, id); });
+    ps.forEach(function (p) { if (!isAlive(p) || p.role) throw new Error('bad pick'); });
+    g.night.identified.mafia = true;
+    if (n === 2) {
+      ps.forEach(function (p) { p.role = 'm'; });
+      log(g, 'n', '🕶️ المافيات: ' + ps[0].name + ' و ' + ps[1].name);
+      g.phase = 'mafia_killer';
+    } else {
+      ps[0].role = holder(g, 'mk') ? 'ms' : 'mk';
+      log(g, 'n', '🕶️ المافيا: ' + ps[0].name + ' (' + ROLE[ps[0].role] + ')');
+      g.phase = 'mafia_kill';
+    }
+  };
+
+  A.chooseKiller = function (g, a) {
+    need(g, 'mafia_killer');
+    var pm = pendingM(g), k = byId(g, a.id);
+    if (pm.length !== 2 || pm.indexOf(k) < 0) throw new Error('bad killer');
+    var other = pm[0] === k ? pm[1] : pm[0];
+    k.role = 'mk';
+    other.role = 'ms';
+    g.night.killerChosen = true;
+    log(g, 'n', '🔪 مافيا القتل: ' + k.name + ' · 🤐 مافيا التسكيت: ' + other.name);
+    g.phase = 'mafia_kill';
+  };
+
+  A.kill = function (g, a) {
+    need(g, 'mafia_kill');
+    var killer = E.actingKiller(g);
+    if (!killer) throw new Error('no mafia');
+    var id = a.id || null;
+    if (id) {
+      var t = byId(g, id);
+      if (!isAlive(t) || isMafia(t)) throw new Error('bad target');
+    }
+    g.night.killer = killer.id;
+    g.night.kill = id;
+    log(g, 'n', id ? '🔪 ' + killer.name + ' اختار يقتل: ' + nameOf(g, id) : '🔪 المافيا ما اختاروا أحد للقتل');
+    g.phase = 'mafia_silence';
+  };
+
+  A.silence = function (g, a) {
+    need(g, 'mafia_silence');
+    var s = E.actingSilencer(g);
+    if (!s) throw new Error('no mafia');
+    var id = a.id || null;
+    if (id) {
+      var t = byId(g, id);
+      if (!isAlive(t) || t.silencedEver) throw new Error('bad target');
+      t.silencedEver = true;
+      g.silences.push({ round: g.round, id: id });
+    }
+    g.night.silencer = s.id;
+    g.night.silence = id;
+    log(g, 'n', id ? '🤐 ' + s.name + ' سكّت: ' + nameOf(g, id) : '🤐 المافيا ما سكّتوا أحد');
+    afterSilence(g);
+  };
+
+  A.identifyDoctor = function (g, a) {
+    need(g, 'doctor_identify');
+    var p = byId(g, a.id);
+    if (!isAlive(p) || p.role) throw new Error('bad pick');
+    p.role = 'd';
+    g.night.identified.doctor = true;
+    log(g, 'n', '💉 الدكتور: ' + p.name);
+    g.phase = 'doctor';
+  };
+
+  A.save = function (g, a) {
+    need(g, 'doctor');
+    if (!aliveHolder(g, 'd')) throw new Error('doctor is out');
+    var id = a.id || null;
+    if (id) {
+      var ok = E.saveTargets(g).some(function (x) { return x.p.id === id && x.ok; });
+      if (!ok) throw new Error('not allowed');
+      g.saves.push({ round: g.round, id: id });
+    }
+    g.night.save = id;
+    log(g, 'n', id ? '💉 الدكتور عالج: ' + nameOf(g, id) : '💉 الدكتور ما عالج أحد');
+    afterDoctor(g);
+  };
+
+  A.identifyShayeb = function (g, a) {
+    need(g, 'shayeb_identify');
+    var p = byId(g, a.id);
+    if (!isAlive(p) || p.role) throw new Error('bad pick');
+    p.role = 'sh';
+    g.night.identified.shayeb = true;
+    log(g, 'n', '👴 الشايب: ' + p.name);
+    g.phase = 'shayeb';
+  };
+
+  A.ask = function (g, a) {
+    need(g, 'shayeb');
+    var sh = aliveHolder(g, 'sh');
+    if (!sh) throw new Error('shayeb is out');
+    var t = byId(g, a.id);
+    if (!isAlive(t) || t === sh) throw new Error('bad target');
+    var sign = E.signFor(t);
+    g.night.ask = t.id;
+    g.night.sign = sign;
+    log(g, 'n', '👴 الشايب سأل على ' + t.name + ' ← ' + SIGN[sign].e + ' ' + SIGN[sign].t);
+    g.phase = 'shayeb_result';
+  };
+
+  // Moves the speaking turn; skips players who left meanwhile. order.length means everyone spoke.
+  A.speaker = function (g, a) {
+    need(g, 'speaking');
+    var ord = g.day.order, step = a.delta < 0 ? -1 : 1;
+    var i = g.day.speaker || 0;
+    while (i < ord.length && !isAlive(byId(g, ord[i]))) i++;
+    var j = i + step;
+    while (j >= 0 && j < ord.length && !isAlive(byId(g, ord[j]))) j += step;
+    if (j < 0) j = i;
+    if (j > ord.length) j = ord.length;
+    g.day.speaker = j;
+  };
+
+  A.toVote = function (g) {
+    need(g, 'speaking');
+    startVote(g);
+  };
+
+  A.vote = function (g, a) {
+    need(g, 'voting');
+    var v = g.day.vote, d = a.delta < 0 ? -1 : 1;
+    if (a.id === 'skip') {
+      v.skip = Math.max(0, (v.skip || 0) + d);
+    } else {
+      var p = byId(g, a.id);
+      if (!isAlive(p)) throw new Error('bad vote');
+      v.counts[p.id] = Math.max(0, (v.counts[p.id] || 0) + d);
+    }
+  };
+
+  A.voteReset = function (g) {
+    need(g, 'voting');
+    g.day.vote = { counts: {}, skip: 0 };
+  };
+
+  A.tally = function (g) {
+    need(g, 'voting');
+    var r = E.tallyOf(g);
+    if (r.type === 'none') throw new Error('no votes');
+    g.day.result = r;
+    var parts = alive(g).filter(function (p) { return r.counts[p.id] > 0; })
+      .sort(function (x, y) { return r.counts[y.id] - r.counts[x.id]; })
+      .map(function (p) { return p.name + ' ' + r.counts[p.id]; });
+    if (r.skip) parts.push('تخطي ' + r.skip);
+    var res = r.type === 'skip' ? 'التخطي أعلى'
+      : r.type === 'tie' ? 'تعادل بين ' + r.ids.map(function (id) { return nameOf(g, id); }).join(' و ')
+      : 'أعلى تصويت: ' + nameOf(g, r.id) + (r.silenced ? ' (مسكّت)' : '');
+    log(g, 'v', '🗳️ التصويت' + (r.attempt > 1 ? ' (إعادة ' + (r.attempt - 1) + ')' : '') + ': ' + (parts.join('، ') || '—') + ' ← ' + res);
+    g.phase = 'vote_result';
+  };
+
+  A.confirm = function (g) {
+    need(g, 'vote_result');
+    var r = g.day.result;
+    if (r.type === 'single') {
+      if (isAlive(byId(g, r.id))) {
+        markOut(g, r.id, 'voted');
+        log(g, 'v', '🚪 ' + nameOf(g, r.id) + ' طلع بالتصويت');
+      }
+    } else if (r.type === 'tie') {
+      log(g, 'v', '⚖️ تثبت التعادل، محد طلع');
+    } else {
+      log(g, 'v', '⏭️ تثبت التخطي، محد طلع');
+    }
+    endRound(g);
+  };
+
+  A.revote = function (g) {
+    need(g, 'vote_result');
+    log(g, 'v', '🔁 إعادة التصويت');
+    startVote(g);
+  };
+
+  A.warn = function (g, a) {
+    if (g.phase === 'game_over') throw new Error('game over');
+    var p = byId(g, a.id);
+    if (!isAlive(p) || p.warnings >= 1) throw new Error('cannot warn');
+    p.warnings = 1;
+    log(g, 'x', '⚠️ إنذار لـ ' + p.name);
+  };
+
+  A.expel = function (g, a) {
+    if (g.phase === 'game_over') throw new Error('game over');
+    var p = byId(g, a.id);
+    if (!isAlive(p)) throw new Error('not in game');
+    if (!p.role || p.role === 'm') {
+      var opts = E.expelRoleOptions(g, p), role = a.role;
+      if (!role && opts.length === 1) role = opts[0];
+      if (opts.indexOf(role) < 0) throw new Error('role needed');
+      if (p.role === 'm') {
+        p.role = role;
+        pendingM(g).forEach(function (q) { if (q !== p) q.role = role === 'mk' ? 'ms' : 'mk'; });
+      } else {
+        p.role = role;
+      }
+    }
+    markOut(g, p.id, 'expelled');
+    log(g, 'x', '⛔ انطرد ' + p.name + ' (' + (isMafia(p) ? 'مافيا' : 'مواطن') + ')');
+    resolve(g);
+    var w = checkNow(g);
+    if (w) gameOver(g, w);
+  };
+
+  E.act = function (g, type, a) {
+    var f = A[type];
+    if (!f) throw new Error('unknown action ' + type);
+    f(g, a || {});
+    return g;
+  };
+
+  /* ---------- exports ---------- */
+  E.byId = byId;
+  E.isAlive = isAlive;
+  E.isMafia = isMafia;
+  E.alive = alive;
+  E.holder = holder;
+  E.aliveHolder = aliveHolder;
+  E.mafiaCardsLeft = mafiaCardsLeft;
+  E.pendingM = pendingM;
+  E.counts = counts;
+  E.checkNow = checkNow;
+  E.checkRoundStart = checkRoundStart;
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = E;
+  else root.Engine = E;
+})(this);
+
+</script>
+<script>
+/* حكم المافيا — الواجهة */
+(function () {
+  'use strict';
+  var E = window.Engine;
+  var VERSION = '1.0.0';
+  var KEY = { roster: 'mafia.v1.roster', settings: 'mafia.v1.settings', game: 'mafia.v1.game' };
+  var HISTORY_MAX = 80;
+  var DEFAULTS = { speakSec: 60, defenseSec: 60, fakeSec: 8, doctorMode: 'once', wakeLock: true };
+
+  /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
+  var LS = (function () {
+    try {
+      var k = '__mafia_t';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return window.localStorage;
+    } catch (e) { return null; }
+  })();
+  var mem = {};
+  function load(k, def) {
+    try { var v = LS ? LS.getItem(k) : mem[k]; return v == null ? def : JSON.parse(v); } catch (e) { return def; }
+  }
+  function saveRaw(k, s) { if (LS) LS.setItem(k, s); else mem[k] = s; }
+  function save(k, v) { try { saveRaw(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+  function drop(k) { try { if (LS) LS.removeItem(k); } catch (e) { /* ignore */ } delete mem[k]; }
+
+  function normRoster(r) {
+    r = r && typeof r === 'object' ? r : {};
+    var names = Array.isArray(r.names) ? r.names.filter(function (n) { return typeof n === 'string' && n; }) : [];
+    var sel = Array.isArray(r.selected) ? r.selected.filter(function (n) { return names.indexOf(n) >= 0; }) : [];
+    return { names: names, selected: sel };
+  }
+
+  var S = {
+    roster: normRoster(load(KEY.roster, null)),
+    settings: Object.assign({}, DEFAULTS, load(KEY.settings, {}) || {}),
+    game: null,
+    history: []
+  };
+  (function () {
+    var saved = load(KEY.game, null);
+    if (saved && saved.game && saved.game.v === 1 && Array.isArray(saved.game.players)) {
+      S.game = saved.game;
+      S.history = Array.isArray(saved.history) ? saved.history : [];
+    }
+  })();
+
+  function saveGame() {
+    if (!S.game) { drop(KEY.game); return; }
+    var tries = [S.history, S.history.slice(-20), []];
+    for (var i = 0; i < tries.length; i++) {
+      try {
+        saveRaw(KEY.game, JSON.stringify({ game: S.game, history: tries[i] }));
+        if (i) S.history = tries[i];
+        return;
+      } catch (e) { /* storage full: keep less undo history */ }
+    }
+  }
+
+  /* ---------- screen state that is not saved ---------- */
+  var U = { sel: [], max: 1, pk: '', sheet: null, modal: null, err: '', auto: false };
+
+  /* ---------- html helpers ---------- */
+  function $(s) { return document.querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nm(p) { return p ? '<bdi>' + esc(p.name) + '</bdi>' : '؟'; }
+  function nameOf(id) { return nm(S.game && E.byId(S.game, id)); }
+  function dis(ok) { return ok ? '' : ' disabled'; }
+  function btn(label, act, cls, attrs) {
+    return '<button type="button" class="btn ' + (cls || '') + '" data-act="' + act + '"' + (attrs || '') + '>' + label + '</button>';
+  }
+  function ib(label, act, attrs, cls) {
+    return '<button type="button" class="ib ' + (cls || '') + '" data-act="' + act + '"' + (attrs || '') + '>' + label + '</button>';
+  }
+  function view(h) { $('#view').innerHTML = h; }
+  function bar(h) { $('#bar').innerHTML = h || ''; }
+  function say(lines) {
+    return '<div class="say"><div class="say-l">🗣️ كول</div>' + lines.map(function (l) {
+      return '<div class="say-t">«' + l + '»</div>';
+    }).join('') + '</div>';
+  }
+  function info(t) { return '<div class="info">' + t + '</div>'; }
+  function note(t) { return '<div class="note">' + t + '</div>'; }
+  function byName(a, b) { return a.name.localeCompare(b.name, 'ar'); }
+  function sortP(list) { return list.slice().sort(byName); }
+  function sortItems(list) { return list.slice().sort(function (a, b) { return byName(a.p, b.p); }); }
+  function items(list) { return list.map(function (p) { return { p: p, ok: true }; }); }
+
+  function grid(list, selfId) {
+    return '<div class="grid">' + list.map(function (it) {
+      var on = U.sel.indexOf(it.p.id) >= 0;
+      var sub = it.why || (selfId && it.p.id === selfId ? 'نفسه' : '');
+      return '<button type="button" class="nm' + (on ? ' on' : '') + '" data-act="pick" data-id="' + it.p.id + '"' +
+        (it.ok === false ? ' disabled' : '') + '>' + nm(it.p) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  var RC = { c: 'rc', d: 'rd', sh: 'rs', mk: 'rm', ms: 'rm', m: 'rm' };
+  function roleTag(p) {
+    return p.role ? '<span class="tag ' + RC[p.role] + '">' + E.ROLE[p.role] + '</span>' : '<span class="tag ru">دوره بعده مو معروف</span>';
+  }
+  function statusText(p) { return p.out ? E.HOW[p.out.how] + ' · الجولة ' + p.out.round : 'باللعبة'; }
+
+  /* ---------- header ---------- */
+  var PH = {
+    night_start: 'الليل', mafia_identify: 'الليل · المافيا', mafia_killer: 'الليل · المافيا', mafia_kill: 'الليل · المافيا',
+    mafia_silence: 'الليل · المافيا', doctor_identify: 'الليل · الدكتور', doctor: 'الليل · الدكتور',
+    shayeb_identify: 'الليل · الشايب', shayeb: 'الليل · الشايب', shayeb_result: 'الليل · الشايب',
+    morning: 'الصبح', speaking: 'النقاش', voting: 'التصويت', vote_result: 'التصويت', reveal: 'بداية الجولة', game_over: 'خلصت اللعبة'
+  };
+  function isNight(ph) { return /^(night_start|mafia_|doctor|shayeb)/.test(ph); }
+  function renderTop() {
+    var g = S.game;
+    if (!g) {
+      $('#top').innerHTML = '<div class="ttl home">🕶️ حكم المافيا</div><div class="sp"></div>' +
+        ib('⚙️', 'sheet', ' data-s="settings" aria-label="الإعدادات"');
+      return;
+    }
+    var icon = g.phase === 'game_over' ? '🏁 ' : isNight(g.phase) ? '🌙 ' : '☀️ ';
+    $('#top').innerHTML = '<div class="ttl"><div class="r">' + (g.phase === 'game_over' ? 'النهاية' : 'الجولة ' + g.round) +
+      '</div><div class="ph">' + icon + (PH[g.phase] || '') + '</div></div><div class="sp"></div>' +
+      ib('↶ تراجع', 'undo', dis(S.history.length > 0) + ' aria-label="تراجع خطوة"', 'txt') +
+      ib('👥', 'sheet', ' data-s="players" aria-label="اللاعبين"') +
+      ib('📜', 'sheet', ' data-s="log" aria-label="السجل"') +
+      ib('⚙️', 'sheet', ' data-s="settings" aria-label="الإعدادات"');
+  }
+
+  /* ---------- timer (no sound, no vibration: the screen flashes) ---------- */
+  var T = null, tick = null;
+  function timer(key, sec, auto) {
+    if (!T || T.key !== key) {
+      T = { key: key, dur: sec * 1000, left: sec * 1000, run: false, done: false, endAt: 0 };
+      if (auto) startT();
+    }
+    return T;
+  }
+  function startT() {
+    if (!T) return;
+    if (T.done || T.left <= 0) { T.left = T.dur; T.done = false; }
+    T.run = true;
+    T.endAt = Date.now() + T.left;
+    if (!tick) tick = setInterval(onTick, 200);
+    paintT();
+  }
+  function pauseT() { if (!T || !T.run) return; T.left = Math.max(0, T.endAt - Date.now()); T.run = false; paintT(); }
+  function addT(ms) {
+    if (!T) return;
+    if (T.done) { T.done = false; T.left = 0; }
+    if (T.run) T.endAt += ms; else T.left += ms;
+    paintT();
+  }
+  function resetT() { if (!T) return; T.run = false; T.done = false; T.left = T.dur; paintT(); }
+  function onTick() {
+    if (!T) { clearInterval(tick); tick = null; return; }
+    if (T.run) {
+      var left = T.endAt - Date.now();
+      if (left <= 0) { T.left = 0; T.run = false; T.done = true; paintT(); timeUp(); }
+      else T.left = left;
+    }
+    paintT();
+    if (!T.run) { clearInterval(tick); tick = null; }
+  }
+  function killTimer() { T = null; if (tick) { clearInterval(tick); tick = null; } }
+  function fmt(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60), x = s % 60;
+    return m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function tLabel() { return T && T.run ? '⏸ وقف' : (T && T.done ? '↺ من جديد' : '▶ ابدأ'); }
+  function paintT() {
+    if (!T) return;
+    var el = document.getElementById('tm');
+    if (!el) return;
+    el.textContent = fmt(T.left);
+    el.classList.toggle('done', T.done);
+    var d = document.getElementById('tdone');
+    if (d) d.textContent = T.done ? '⏰ خلص الوقت' : '';
+    var b = document.getElementById('tmb');
+    if (b) b.textContent = tLabel();
+  }
+  function timeUp() {
+    var box = document.getElementById('tbox');
+    if (box) { box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
+    var nb = document.querySelector('#bar .btn.primary');
+    if (nb) { nb.classList.remove('pulse'); void nb.offsetWidth; nb.classList.add('pulse'); }
+  }
+  function timerBox(controls, withReset) {
+    var h = '<div class="tbox" id="tbox"><div class="tm' + (T && T.done ? ' done' : '') + '" id="tm">' + fmt(T ? T.left : 0) +
+      '</div><div class="tdone" id="tdone">' + (T && T.done ? '⏰ خلص الوقت' : '') + '</div>';
+    if (controls) {
+      h += '<div class="tctl">' + btn(tLabel(), 'tm', 'ghost', ' data-t="toggle" id="tmb"') +
+        btn('+15 ثانية', 'tm', 'ghost', ' data-t="add"') +
+        (withReset ? btn('↺', 'tm', 'ghost', ' data-t="reset" aria-label="المؤقت من جديد"') : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  /* ---------- screens ---------- */
+  var R = {};
+
+  R._bad = function () {
+    view(info('صار خلل. اضغط «تراجع» فوك.'));
+    bar('');
+  };
+
+  R.night_start = function (g) {
+    var h = '';
+    if (g.round === 1) h += info('🌙 أول ليلة: كل دور يفتح عيونه، أشّر على اسمه. والباقين ينحسبون مواطنين.');
+    h += say(['الكل ناموا وسدوا عيونكم']);
+    view(h);
+    bar(btn('التالي', 'next', 'primary wide'));
+  };
+
+  R.mafia_identify = function (g) {
+    var n = E.mafiaCardsLeft(g);
+    U.max = n;
+    view(say(['المافيات فتحوا عيونكم']) +
+      '<h2>' + (n === 2 ? 'أشّر على المافيات' : 'أشّر على المافيا') + ' <span class="cnt">' + U.sel.length + ' من ' + n + '</span></h2>' +
+      grid(items(sortP(E.identifyTargets(g)))));
+    bar(btn('تأكيد', 'do', 'primary wide', ' data-type="identifyMafia"' + dis(U.sel.length === n)));
+  };
+
+  R.mafia_killer = function (g) {
+    U.max = 1;
+    view(say(['منو تقتلون؟']) + '<h2>منو أشّر للقتل؟</h2>' +
+      info('الي يأشّر هو مافيا القتل، والثاني مافيا التسكيت.') + grid(items(E.pendingM(g))));
+    bar(btn('تأكيد', 'do', 'primary wide', ' data-type="chooseKiller"' + dis(U.sel.length === 1)));
+  };
+
+  function soloTag(g) { return E.mafiaAlive(g).length === 1 ? ' <span class="tag rm">ياخذ الدورين</span>' : ''; }
+
+  R.mafia_kill = function (g) {
+    U.max = 1;
+    var lines = null;
+    if (g.round > 1) lines = ['المافيا فتحوا عيونكم', 'منو تقتلون؟'];
+    else if (!g.night.killerChosen) lines = ['منو تقتلون؟'];
+    view((lines ? say(lines) : '') + '<div class="who">🔪 مافيا القتل: ' + nm(E.actingKiller(g)) + soloTag(g) + '</div>' +
+      '<h2>على منو أشّر؟</h2>' + grid(sortItems(E.killTargets(g))));
+    bar(btn('تأكيد', 'do', 'primary', ' data-type="kill"' + dis(U.sel.length === 1)) +
+      btn('ما اختاروا أحد', 'none', 'ghost', ' data-type="kill"'));
+  };
+
+  R.mafia_silence = function (g) {
+    U.max = 1;
+    view(say(['منو تسكتون؟']) + '<div class="who">🤐 مافيا التسكيت: ' + nm(E.actingSilencer(g)) + soloTag(g) + '</div>' +
+      '<h2>على منو أشّر؟</h2><p class="mu small">كل لاعب يتسكت مرة وحدة باللعبة، حتى المافيا نفسه.</p>' +
+      grid(sortItems(E.silenceTargets(g))));
+    bar(btn('تأكيد', 'do', 'primary', ' data-type="silence"' + dis(U.sel.length === 1)) +
+      btn('ما سكّتوا أحد', 'none', 'ghost', ' data-type="silence"'));
+  };
+
+  R.doctor_identify = function (g) {
+    U.max = 1;
+    view(say(['المافيا ناموا', 'الدكتور فتح عيونك']) + '<h2>أشّر على الدكتور</h2>' + grid(items(sortP(E.identifyTargets(g)))));
+    bar(btn('تأكيد', 'do', 'primary wide', ' data-type="identifyDoctor"' + dis(U.sel.length === 1)));
+  };
+
+  // The doctor or the shayeb is out, but you still call him so nobody notices.
+  function fakeStep(g, lines, who) {
+    timer('fake:' + g.phase + ':' + g.round, S.settings.fakeSec, true);
+    view(say(lines) + note('😶 ' + who + ' طالع من اللعبة. انتظر شوية حتى محد يحس، وبعدين اضغط التالي.') + timerBox(false));
+    bar(btn('التالي', 'next', 'primary wide'));
+  }
+
+  R.doctor = function (g) {
+    var d = E.aliveHolder(g, 'd');
+    if (!d) { fakeStep(g, ['المافيا ناموا', 'الدكتور فتح عيونك'], 'الدكتور'); return; }
+    U.max = 1;
+    var lines = g.night.identified.doctor ? ['منو تعالج؟'] : ['المافيا ناموا', 'الدكتور فتح عيونك', 'منو تعالج؟'];
+    var rule = g.doctorMode === 'noConsecutive' ? 'ما يعالج نفس الشخص بجولتين ورا بعض.' : 'كل شخص يتعالج مرة وحدة باللعبة، حتى الدكتور نفسه.';
+    view(say(lines) + '<div class="who doc">💉 الدكتور: ' + nm(d) + '</div><h2>منو عالج؟</h2><p class="mu small">' + rule + '</p>' +
+      grid(sortItems(E.saveTargets(g)), d.id));
+    bar(btn('تأكيد', 'do', 'primary', ' data-type="save"' + dis(U.sel.length === 1)) +
+      btn('ما عالج أحد', 'none', 'ghost', ' data-type="save"'));
+  };
+
+  R.shayeb_identify = function (g) {
+    U.max = 1;
+    view(say(['الدكتور نام', 'الشايب فتح عيونك']) + '<h2>أشّر على الشايب</h2>' + grid(items(sortP(E.identifyTargets(g)))));
+    bar(btn('تأكيد', 'do', 'primary wide', ' data-type="identifyShayeb"' + dis(U.sel.length === 1)));
+  };
+
+  R.shayeb = function (g) {
+    var sh = E.aliveHolder(g, 'sh');
+    if (!sh) { fakeStep(g, ['الدكتور نام', 'الشايب فتح عيونك'], 'الشايب'); return; }
+    U.max = 1;
+    var lines = g.night.identified.shayeb ? ['على منو تسأل؟'] : ['الدكتور نام', 'الشايب فتح عيونك', 'على منو تسأل؟'];
+    view(say(lines) + '<div class="who sh">👴 الشايب: ' + nm(sh) + '</div><h2>على منو سأل؟</h2>' + grid(sortItems(E.askTargets(g))));
+    bar(btn('تأكيد', 'do', 'primary wide', ' data-type="ask"' + dis(U.sel.length === 1)));
+  };
+
+  R.shayeb_result = function (g) {
+    var s = E.SIGN[g.night.sign];
+    view('<div class="sign s-' + g.night.sign + '"><div class="se">' + s.e + '</div><div class="st">' + s.t + '</div><div class="sn">' +
+      nameOf(g.night.ask) + '</div></div>' + info('أشّر للشايب بهاي الإشارة، بدون صوت.'));
+    bar(btn('التالي', 'next', 'primary wide'));
+  };
+
+  R.morning = function (g) {
+    var m = g.day.morning || {}, n = g.night, lines = [];
+    if (m.killed) lines.push(nameOf(m.killed) + ' انقتل');
+    else if (m.saved) lines.push('اكو شخص انقتل، بس الدكتور انقذه');
+    else lines.push('محد انقتل الليلة');
+    if (m.silenced) lines.push(nameOf(m.silenced) + ' تسكّت، ما يتكلم اليوم');
+    var det = [
+      '🔪 المافيا اختاروا: ' + (n.kill ? nameOf(n.kill) : 'محد'),
+      '🤐 سكّتوا: ' + (n.silence ? nameOf(n.silence) : 'محد'),
+      '💉 الدكتور: ' + (n.doctorFake ? 'طالع من اللعبة' : n.save ? 'عالج ' + nameOf(n.save) : 'ما عالج أحد'),
+      '👴 الشايب: ' + (n.shayebFake ? 'طالع من اللعبة' : n.ask ? 'سأل على ' + nameOf(n.ask) + ' ← ' + E.SIGN[n.sign].e + ' ' + E.SIGN[n.sign].t : '—')
+    ];
+    view(say(['الشايب نام', 'الكل فتحوا عيونكم']) +
+      '<div class="ann"><div class="ann-l">📢 بلّغهم</div>' + lines.map(function (l) { return '<div class="ann-t">' + l + '</div>'; }).join('') + '</div>' +
+      '<div class="card det"><div class="det-h">تفاصيل الليل (إلك بس)</div>' + det.map(function (d) { return '<div>' + d + '</div>'; }).join('') + '</div>');
+    bar(btn('نبدي النقاش', 'next', 'primary wide'));
+  };
+
+  function effSpeaker(g) {
+    var o = g.day.order, i = g.day.speaker || 0;
+    while (i < o.length && !E.isAlive(E.byId(g, o[i]))) i++;
+    return i;
+  }
+
+  R.speaking = function (g) {
+    var o = g.day.order, i = effSpeaker(g), live = [], h = '';
+    o.forEach(function (id, k) { if (E.isAlive(E.byId(g, id))) live.push(k); });
+    var done = i >= o.length, pos = live.indexOf(i);
+    if (g.day.silenced) h += note('🤐 ' + nameOf(g.day.silenced) + ' مسكّت، ما يتكلم اليوم');
+    if (!done) {
+      timer('spk:' + g.round + ':' + i, S.settings.speakSec, U.auto);
+      U.auto = false;
+      h += '<div class="spk"><div class="mu">يتكلم هسه · ' + (pos + 1) + ' من ' + live.length + '</div><div class="spk-n">' + nameOf(o[i]) + '</div></div>' + timerBox(true);
+      h += '<div class="row2">' + btn('السابق', 'spk', 'ghost', ' data-d="-1"' + dis(pos > 0)) +
+        btn(pos === live.length - 1 ? 'خلص الكلام' : 'التالي', 'spk', 'primary', ' data-d="1"') + '</div>';
+    } else {
+      killTimer();
+      h += '<div class="card ok">✅ كلهم تكلموا</div>';
+      if (live.length) h += '<div class="row2">' + btn('رجوع لآخر واحد', 'spk', 'ghost', ' data-d="-1"') + '</div>';
+    }
+    h += '<h3>ترتيب الكلام (عشوائي)</h3><ol class="order">' + o.map(function (id, k) {
+      var p = E.byId(g, id), cls = !E.isAlive(p) ? 'gone' : k < i ? 'past' : k === i ? 'cur' : '';
+      return '<li class="' + cls + '">' + nm(p) + '</li>';
+    }).join('') + '</ol>';
+    view(h);
+    bar(btn(done ? 'للتصويت' : 'عبور للتصويت', 'toVote', done ? 'primary wide' : 'ghost wide'));
+  };
+
+  function vrow(id, label, c, cls) {
+    return '<div class="vr ' + cls + (c ? ' has' : '') + '"><button type="button" class="vadd" data-act="vote" data-id="' + id + '" data-d="1">' + label +
+      '</button><span class="vc">' + c + '</span><button type="button" class="vmin" data-act="vote" data-id="' + id + '" data-d="-1" aria-label="نقّص صوت"' +
+      dis(c > 0) + '>−</button></div>';
+  }
+
+  R.voting = function (g) {
+    var v = g.day.vote, al = sortP(E.alive(g)), n = v.skip || 0;
+    al.forEach(function (p) { n += v.counts[p.id] || 0; });
+    var A = al.length, cls = n > A ? ' warn' : n === A ? ' full' : '';
+    var st = n > A ? ' · أكثر من عدد الموجودين!' : n === A ? ' ✓' : ' · باقي ' + (A - n);
+    var h = '';
+    if (g.day.attempt > 1) h += note('🔁 إعادة التصويت');
+    h += say(['صوتوا، أو كولوا تخطي']) + '<div class="vstat' + cls + '">صوتوا <b>' + n + '</b> من <b>' + A + '</b>' + st + '</div>';
+    h += '<div class="votes">' + al.map(function (p) {
+      return vrow(p.id, nm(p) + (g.day.silenced === p.id ? ' <span class="tag rq">🤐 مسكّت</span>' : ''), v.counts[p.id] || 0, '');
+    }).join('') + vrow('skip', '⏭️ تخطي', v.skip || 0, 'skip') + '</div>';
+    h += '<p class="mu small center">اضغط على الاسم حتى تزيد صوت، وعلى − حتى تنقص.</p>';
+    h += '<div class="center">' + btn('تصفير الأصوات', 'voteReset', 'link', dis(n > 0)) + '</div>';
+    view(h);
+    bar(btn('النتيجة', 'tally', 'primary wide', dis(n > 0)));
+  };
+
+  function tallyList(g, r) {
+    var rows = E.alive(g).filter(function (p) { return r.counts[p.id] > 0; })
+      .sort(function (a, b) { return r.counts[b.id] - r.counts[a.id]; })
+      .map(function (p) { return '<div><span>' + nm(p) + '</span><b>' + r.counts[p.id] + '</b></div>'; });
+    if (r.skip) rows.push('<div><span>⏭️ تخطي</span><b>' + r.skip + '</b></div>');
+    return '<h3>الأصوات</h3><div class="card tally">' + rows.join('') + '</div>';
+  }
+
+  R.vote_result = function (g) {
+    var r = g.day.result, h = '';
+    if (r.type === 'skip') {
+      h += '<div class="res skip"><div class="res-h">⏭️ التخطي أعلى</div><div class="res-n">' + r.skip + ' تخطي</div><div class="mu">مقابل ' +
+        r.total + ' صوت · محد يطلع</div></div>' + say(['تثبتون التخطي، لو نعيد التصويت؟']);
+      bar(btn('تثبيت · محد يطلع', 'confirmVote', 'primary') + btn('إعادة التصويت', 'revote', 'ghost'));
+    } else if (r.type === 'single') {
+      var p = E.byId(g, r.id);
+      h += '<div class="res"><div class="res-h">أعلى تصويت</div><div class="res-n">' + nm(p) + '</div><div class="mu">' + r.max + ' صوت من ' + r.total +
+        (r.skip ? ' · تخطي ' + r.skip : '') + '</div></div>';
+      if (r.silenced) {
+        h += note('🤐 ' + nm(p) + ' مسكّت، ما يبرر') + say(['تغيرون رأيكم؟']);
+      } else {
+        timer('def:' + g.round + ':' + r.attempt, S.settings.defenseSec, false);
+        h += say([nm(p) + '، عندك وقت تبرر']) + timerBox(true) + say(['تغيرون رأيكم؟']);
+      }
+      bar(btn('تثبيت · يطلع ' + nm(p), 'confirmVote', 'danger') + btn('إعادة التصويت', 'revote', 'ghost'));
+    } else {
+      timer('def:' + g.round + ':' + r.attempt, S.settings.defenseSec, false);
+      var sil = r.ids.indexOf(g.day.silenced) >= 0 ? g.day.silenced : null;
+      h += '<div class="res tie"><div class="res-h">⚖️ تعادل</div><div class="res-n">' + r.ids.map(nameOf).join(' و ') + '</div><div class="mu">' +
+        r.max + ' صوت لكل واحد</div></div>';
+      if (sil) h += note('🤐 ' + nameOf(sil) + ' مسكّت، ما يبرر');
+      h += say(['منو يريد يبرر، ومنو عنده كلام؟']) + timerBox(true, true) + say(['تغيرون رأيكم؟']);
+      bar(btn('تثبيت · محد يطلع', 'confirmVote', 'primary') + btn('إعادة التصويت', 'revote', 'ghost'));
+    }
+    view(h + tallyList(g, r));
+  };
+
+  R.reveal = function (g) {
+    var HOWL = { killed: 'انقتل بالليل', voted: 'طلع بالتصويت', expelled: 'انطرد' };
+    var list = g.reveal.map(function (id) {
+      var p = E.byId(g, id), maf = E.isMafia(p);
+      return '<div class="rv ' + (maf ? 'm' : 't') + '"><div class="rv-n">' + nm(p) + '</div><div class="rv-t">' + (maf ? 'مافيا' : 'مواطن') +
+        '</div><div class="rv-h">' + HOWL[p.out.how] + ' · دوره الحقيقي: ' + E.ROLE[p.role] + '</div></div>';
+    }).join('');
+    view(say(['الي طلعوا بالجولة الفاتتة:']) + '<div class="rvs">' + list + '</div>' +
+      info('بلّغ بس «مواطن» أو «مافيا»، بدون ما تكول دكتور أو شايب.'));
+    bar(btn('التالي', 'next', 'primary wide'));
+  };
+
+  function logHtml(g) {
+    if (!g.log.length) return '<p class="mu">بعد ماكو شي.</p>';
+    var out = '', cur = null;
+    g.log.forEach(function (e) {
+      if (e.r !== cur) {
+        if (cur !== null) out += '</div>';
+        cur = e.r;
+        out += '<div class="lg"><div class="lg-h">الجولة ' + e.r + '</div>';
+      }
+      out += '<div class="lg-i k-' + e.k + '">' + esc(e.t) + '</div>';
+    });
+    return out + '</div>';
+  }
+
+  R.game_over = function (g) {
+    var town = g.winner === 'town', ord = { mk: 0, ms: 1, m: 1, d: 2, sh: 3, c: 4 };
+    var roles = g.players.slice().sort(function (a, b) {
+      var x = ord[a.role] == null ? 5 : ord[a.role], y = ord[b.role] == null ? 5 : ord[b.role];
+      return x - y || byName(a, b);
+    }).map(function (p) {
+      return '<div class="pl"><div class="pl-m"><div class="pl-n">' + nm(p) + '</div><div class="pl-s">' + roleTag(p) +
+        '<span class="mu">' + statusText(p) + '</span></div></div></div>';
+    }).join('');
+    view('<div class="win ' + (town ? 'town' : 'maf') + '"><div class="win-e">' + (town ? '🎉' : '🕶️') + '</div><div class="win-t">' +
+      (town ? 'فاز المواطنين' : 'فازت المافيا') + '</div><div class="win-r">' + esc(g.endReason) + '</div></div>' +
+      '<h3>الأدوار</h3><div class="card">' + roles + '</div><h3>سجل اللعبة</h3>' + logHtml(g));
+    bar(btn('لعبة جديدة', 'newGame', 'primary wide'));
+  };
+
+  /* ---------- setup ---------- */
+  var OFF = 'checking';
+  function isStandalone() {
+    try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; }
+  }
+  function offlineHtml() {
+    var h = '<div class="off">';
+    if (OFF === 'ready') h += '<div class="off-ok">✓ جاهز يشتغل بدون انترنت</div>';
+    else if (OFF === 'checking') h += '<div class="mu">⏳ يتجهز حتى يشتغل بدون انترنت…</div>';
+    if (!isStandalone() && OFF !== 'na') h += '<div class="mu small">ضيفه للشاشة الرئيسية حتى ينفتح مثل التطبيق</div>';
+    if (!LS) h += '<div class="err">الحفظ مو شغال هنا: إذا انسدت الصفحة تروح اللعبة</div>';
+    return h + '</div>';
+  }
+  function rosterHtml() {
+    var r = S.roster, names = r.names.slice().sort(function (a, b) { return a.localeCompare(b, 'ar'); });
+    if (!names.length) return '<p class="mu center">بعد ماكو أسماء. ضيف أسماء الجماعة، وتبقى محفوظة للمرات الجاية.</p>';
+    return '<div class="selbar"><span>الحاضرين: <b>' + r.selected.length + '</b> من ' + names.length + '</span><span class="sp"></span>' +
+      btn('الكل', 'selAll', 'link') + btn('ولا واحد', 'selNone', 'link') + '</div><div class="roster">' + names.map(function (n) {
+        var on = r.selected.indexOf(n) >= 0;
+        return '<div class="rs' + (on ? ' on' : '') + '"><button type="button" class="rs-b" data-act="tog" data-n="' + esc(n) + '"><span class="chk">' +
+          (on ? '✓' : '') + '</span><bdi>' + esc(n) + '</bdi></button><button type="button" class="rs-x" data-act="delAsk" data-n="' + esc(n) +
+          '" aria-label="مسح الاسم">✕</button></div>';
+      }).join('') + '</div>';
+  }
+  function renderSetup() {
+    if (!document.getElementById('nmIn')) {
+      view('<div class="hero"><div class="hero-e">🕶️</div><div class="hero-t">حكم المافيا</div><div class="mu">سجّل أسماء الجماعة مرة وحدة، وكل لعبة بس اختار الحاضرين</div></div>' +
+        '<form class="add" id="addForm" autocomplete="off"><input id="nmIn" maxlength="24" placeholder="اكتب اسم لاعب" enterkeyhint="enter" aria-label="اسم اللاعب">' +
+        '<button class="btn primary" type="submit">إضافة</button></form><div id="setupErr"></div><div id="rosterArea"></div><div id="offst"></div>');
+    }
+    $('#setupErr').innerHTML = U.err ? '<div class="err">' + esc(U.err) + '</div>' : '';
+    $('#rosterArea').innerHTML = rosterHtml();
+    $('#offst').innerHTML = offlineHtml();
+    var sel = S.roster.selected.length, ok = sel >= E.MIN_PLAYERS;
+    bar(btn(ok ? 'ابدأ اللعبة · ' + sel + ' لاعب' : 'اختار ' + E.MIN_PLAYERS + ' لاعبين على الأقل', 'start', 'primary wide', dis(ok)));
+  }
+  function cleanName(s) {
+    return String(s || '').replace(/[​-‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  }
+  function addName() {
+    var inp = document.getElementById('nmIn');
+    if (!inp) return;
+    var n = cleanName(inp.value);
+    if (!n) { inp.focus(); return; }
+    var dup = S.roster.names.some(function (x) { return x.toLowerCase() === n.toLowerCase(); });
+    if (dup) { U.err = 'الاسم «' + n + '» موجود.'; render(); inp.focus(); return; }
+    S.roster.names.push(n);
+    S.roster.selected.push(n);
+    U.err = '';
+    save(KEY.roster, S.roster);
+    inp.value = '';
+    render();
+    inp.focus();
+  }
+  function togName(n) {
+    var s = S.roster.selected, i = s.indexOf(n);
+    if (i >= 0) s.splice(i, 1); else s.push(n);
+    save(KEY.roster, S.roster);
+    render();
+  }
+  function delName(n) {
+    U.modal = null;
+    S.roster.names = S.roster.names.filter(function (x) { return x !== n; });
+    S.roster.selected = S.roster.selected.filter(function (x) { return x !== n; });
+    save(KEY.roster, S.roster);
+    render();
+  }
+  function startGame() {
+    var names = S.roster.selected.slice();
+    if (names.length < E.MIN_PLAYERS) return;
+    S.game = E.newGame(names, { doctorMode: S.settings.doctorMode });
+    S.history = [];
+    U.sheet = null;
+    U.err = '';
+    saveGame();
+    render();
+    toast('🌙 بدت اللعبة · ' + names.length + ' لاعب');
+  }
+
+  /* ---------- sheets (players, log, settings) and dialogs ---------- */
+  function sheetPlayers(g) {
+    var list = g.players.slice().sort(function (a, b) { return (a.out ? 1 : 0) - (b.out ? 1 : 0) || byName(a, b); });
+    var over = g.phase === 'game_over';
+    return list.map(function (p) {
+      var b = '', a = '';
+      if (g.day && g.day.silenced === p.id) b += '<span class="tag rq">🤐 مسكّت</span>';
+      if (p.warnings) b += '<span class="tag rw">⚠️ عنده إنذار</span>';
+      if (!p.out && !over) {
+        a = p.warnings ? btn('طرد', 'expelAsk', 'sm danger', ' data-id="' + p.id + '"') : btn('إنذار', 'warn', 'sm warn', ' data-id="' + p.id + '"');
+      }
+      return '<div class="pl' + (p.out ? ' out' : '') + '"><div class="pl-m"><div class="pl-n">' + nm(p) + '</div><div class="pl-s">' + roleTag(p) +
+        '<span class="mu">' + statusText(p) + '</span>' + b + '</div></div>' + a + '</div>';
+    }).join('') + '<p class="mu small">أول مرة إنذار، وإذا كرر ينطرد.</p>';
+  }
+  function stepper(label, k, unit, step, min, max, help) {
+    var v = S.settings[k];
+    var attrs = ' data-k="' + k + '" data-min="' + min + '" data-max="' + max + '"';
+    return '<div class="set"><div class="set-l">' + label + '</div><div class="stp">' +
+      btn('−', 'set', 'ghost', attrs + ' data-d="' + (-step) + '"' + dis(v > min)) + '<div class="v">' + v + ' ' + unit + '</div>' +
+      btn('+', 'set', 'ghost', attrs + ' data-d="' + step + '"' + dis(v < max)) + '</div>' + (help ? '<div class="set-h">' + help + '</div>' : '') + '</div>';
+  }
+  function opt(k, v, label) {
+    var on = S.settings[k] === v;
+    return '<button type="button" class="opt' + (on ? ' on' : '') + '" data-act="opt" data-k="' + k + '" data-v="' + v + '"><span class="dot"></span><span>' + label + '</span></button>';
+  }
+  function sheetSettings() {
+    var h = stepper('وقت الكلام لكل لاعب', 'speakSec', 'ثانية', 15, 15, 600) +
+      stepper('وقت التبرير', 'defenseSec', 'ثانية', 15, 15, 600) +
+      stepper('انتظار خطوة الدكتور أو الشايب إذا طلعوا', 'fakeSec', 'ثانية', 1, 3, 30, 'حتى تبقى تناديهم بالليل عادي، ومحد يحس إنهم طلعوا.') +
+      '<div class="set"><div class="set-l">علاج الدكتور</div>' + opt('doctorMode', 'once', 'كل شخص (حتى نفسه) مرة وحدة باللعبة') +
+      opt('doctorMode', 'noConsecutive', 'يتكرر، بس مو بجولتين ورا بعض') + '</div>' +
+      '<div class="set"><div class="set-l">الشاشة</div>' + opt('wakeLock', true, 'خلي الشاشة شغالة طول اللعب') + opt('wakeLock', false, 'عادي، تنطفي وحدها') + '</div>';
+    if (S.game && S.game.phase !== 'game_over') h += '<div class="set">' + btn('إنهاء اللعبة والرجوع للأسماء', 'endAsk', 'danger wide') + '</div>';
+    return h + '<p class="mu small center">حكم المافيا · نسخة ' + VERSION + '</p>';
+  }
+  function renderSheet() {
+    var el = $('#sheet'), g = S.game;
+    if (U.sheet && !g && U.sheet !== 'settings') U.sheet = null;
+    if (!U.sheet) { el.hidden = true; el.innerHTML = ''; delete el.dataset.s; document.body.classList.remove('noscroll'); return; }
+    var opening = el.hidden || el.dataset.s !== U.sheet;
+    var prev = el.querySelector('.sh-b'), top = !opening && prev ? prev.scrollTop : null;
+    var body = U.sheet === 'players' ? sheetPlayers(g) : U.sheet === 'log' ? logHtml(g) : sheetSettings();
+    var title = U.sheet === 'players' ? 'اللاعبين<span class="cnt">' + E.alive(g).length + ' باللعبة من ' + g.players.length + '</span>'
+      : U.sheet === 'log' ? 'السجل' : 'الإعدادات';
+    el.hidden = false;
+    el.dataset.s = U.sheet;
+    el.innerHTML = '<div class="sh-bg" data-act="closeSheet"></div><div class="sh-p' + (opening ? ' anim' : '') + '" role="dialog"><div class="sh-top"><div class="sh-t">' +
+      title + '</div><span class="sp"></span>' + btn('✕ سد', 'closeSheet', 'ghost sm') + '</div><div class="sh-b">' + body + '</div></div>';
+    document.body.classList.add('noscroll');
+    var b = el.querySelector('.sh-b');
+    if (top != null) b.scrollTop = top;
+    else if (U.sheet === 'log') b.scrollTop = b.scrollHeight;
+  }
+  function renderModal() {
+    var el = $('#modal');
+    if (!U.modal) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '<div class="mbox" role="dialog">' + U.modal + '</div>';
+  }
+  function dialog(html) { U.modal = html; render(); }
+  function expelAsk(id) {
+    var g = S.game, p = E.byId(g, id);
+    if (!p) return;
+    var opts = E.expelRoleOptions(g, p);
+    if (opts.length > 1) {
+      dialog('<h3>طرد ' + nm(p) + '</h3><p class="mu">دوره بعده مو معروف. اطلب منه يراويك البطاقة، واختار دوره:</p><div class="mopts">' +
+        opts.map(function (r) { return btn(E.ROLE[r], 'expel', 'ghost wide', ' data-id="' + id + '" data-role="' + r + '"'); }).join('') + '</div>' +
+        btn('إلغاء', 'mclose', 'link wide'));
+    } else {
+      dialog('<h3>تطرد ' + nm(p) + '؟</h3><p class="mu">يطلع من اللعبة، وينكشف ويا الباقين ببداية الجولة الجاية.</p><div class="row2">' +
+        btn('طرد', 'expel', 'danger', ' data-id="' + id + '"') + btn('لا', 'mclose', 'ghost') + '</div>');
+    }
+  }
+
+  var toastT = null;
+  function toast(m) {
+    var el = $('#toast');
+    el.textContent = m;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- actions ---------- */
+  function commit(type, a, noHistory) {
+    var g = S.game;
+    if (!g) return false;
+    var snap = noHistory ? null : JSON.stringify(g);
+    try {
+      E.act(g, type, a || {});
+    } catch (err) {
+      if (snap) S.game = JSON.parse(snap);
+      if (window.console) console.warn(err);
+      toast('ما صار، جرّب مرة ثانية');
+      render();
+      return false;
+    }
+    if (snap) {
+      S.history.push(snap);
+      if (S.history.length > HISTORY_MAX) S.history.splice(0, S.history.length - HISTORY_MAX);
+    }
+    saveGame();
+    render();
+    return true;
+  }
+  function undo() {
+    if (!S.history.length) return;
+    S.game = JSON.parse(S.history.pop());
+    U.modal = null;
+    U.pk = '';
+    saveGame();
+    render();
+    toast('↶ رجعنا خطوة');
+  }
+  function pick(id) {
+    var i = U.sel.indexOf(id);
+    if (i >= 0) U.sel.splice(i, 1);
+    else if ((U.max || 1) === 1) U.sel = [id];
+    else if (U.sel.length < U.max) U.sel.push(id);
+    else { U.sel.shift(); U.sel.push(id); }
+    render();
+  }
+  function doPick(type) {
+    if (type === 'identifyMafia') { commit(type, { ids: U.sel.slice() }); return; }
+    if (U.sel.length === 1) commit(type, { id: U.sel[0] });
+  }
+  function setStep(k, d, min, max) {
+    var v = Math.max(min, Math.min(max, (+S.settings[k] || 0) + d));
+    S.settings[k] = v;
+    save(KEY.settings, S.settings);
+    // A timer that has not started yet picks up the new length.
+    if (T && !T.run && !T.done && T.left === T.dur &&
+      ((k === 'speakSec' && /^spk:/.test(T.key)) || (k === 'defenseSec' && /^def:/.test(T.key)))) {
+      T.dur = T.left = v * 1000;
+    }
+    render();
+  }
+  function setOpt(k, v) {
+    if (k === 'wakeLock') v = v === 'true';
+    S.settings[k] = v;
+    save(KEY.settings, S.settings);
+    if (k === 'doctorMode' && S.game) { S.game.doctorMode = v; saveGame(); }
+    render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b || b.disabled) return;
+    var d = b.dataset;
+    switch (d.act) {
+      case 'next': commit('next'); break;
+      case 'pick': pick(d.id); break;
+      case 'do': doPick(d.type); break;
+      case 'none': commit(d.type, { id: null }); break;
+      case 'spk': U.auto = true; commit('speaker', { delta: +d.d }, true); break;
+      case 'toVote': commit('toVote'); break;
+      case 'vote': commit('vote', { id: d.id, delta: +d.d }, true); break;
+      case 'voteReset': commit('voteReset'); break;
+      case 'tally': commit('tally'); break;
+      case 'confirmVote': commit('confirm'); break;
+      case 'revote': commit('revote'); break;
+      case 'undo': undo(); break;
+      case 'tm':
+        if (d.t === 'toggle') { if (T && T.run) pauseT(); else startT(); }
+        else if (d.t === 'add') addT(15000);
+        else resetT();
+        break;
+      case 'sheet': U.sheet = d.s; render(); break;
+      case 'closeSheet': U.sheet = null; render(); break;
+      case 'warn': if (commit('warn', { id: d.id })) toast('⚠️ انعطى إنذار'); break;
+      case 'expelAsk': expelAsk(d.id); break;
+      case 'expel': U.modal = null; if (commit('expel', { id: d.id, role: d.role || undefined })) toast('⛔ انطرد'); break;
+      case 'mclose': U.modal = null; render(); break;
+      case 'set': setStep(d.k, +d.d, +d.min, +d.max); break;
+      case 'opt': setOpt(d.k, d.v); break;
+      case 'endAsk':
+        dialog('<h3>تنهي اللعبة؟</h3><p class="mu">اللعبة الحالية تنمسح وترجع لصفحة الأسماء.</p><div class="row2">' +
+          btn('إنهاء', 'end', 'danger') + btn('لا', 'mclose', 'ghost') + '</div>');
+        break;
+      case 'end': U.modal = null; U.sheet = null; S.game = null; S.history = []; saveGame(); render(); break;
+      case 'newGame': S.game = null; S.history = []; saveGame(); render(); break;
+      case 'tog': togName(d.n); break;
+      case 'delAsk':
+        dialog('<h3>تمسح «<bdi>' + esc(d.n) + '</bdi>»؟</h3><p class="mu">ينمسح من الأسماء المحفوظة.</p><div class="row2">' +
+          btn('مسح', 'del', 'danger', ' data-n="' + esc(d.n) + '"') + btn('لا', 'mclose', 'ghost') + '</div>');
+        break;
+      case 'del': delName(d.n); break;
+      case 'selAll': S.roster.selected = S.roster.names.slice(); save(KEY.roster, S.roster); render(); break;
+      case 'selNone': S.roster.selected = []; save(KEY.roster, S.roster); render(); break;
+      case 'start': startGame(); break;
+    }
+    syncWake();
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target && e.target.id === 'addForm') addName();
+  });
+
+  /* ---------- keep the screen on during a game ---------- */
+  var WL = null, wlBusy = false;
+  function syncWake() {
+    if (!('wakeLock' in navigator)) return;
+    var want = !!S.game && S.game.phase !== 'game_over' && S.settings.wakeLock && document.visibilityState === 'visible';
+    if (want && !WL && !wlBusy) {
+      wlBusy = true;
+      navigator.wakeLock.request('screen').then(function (l) {
+        WL = l;
+        wlBusy = false;
+        l.addEventListener('release', function () { WL = null; });
+      }).catch(function () { wlBusy = false; });
+    } else if (!want && WL) {
+      try { WL.release(); } catch (e) { /* ignore */ }
+      WL = null;
+    }
+  }
+  document.addEventListener('visibilitychange', syncWake);
+
+  /* ---------- offline ---------- */
+  function setOff(s) {
+    OFF = s;
+    var el = document.getElementById('offst');
+    if (el) el.innerHTML = offlineHtml();
+  }
+  function checkCache(n) {
+    caches.keys().then(function (keys) {
+      var ks = keys.filter(function (k) { return k.indexOf('mafia-') === 0; });
+      return Promise.all(ks.map(function (k) { return caches.open(k).then(function (c) { return c.match('./index.html'); }); }));
+    }).then(function (hits) {
+      if (hits.some(Boolean)) setOff('ready');
+      else if (n < 20) setTimeout(function () { checkCache(n + 1); }, 1000);
+      else setOff('na');
+    }).catch(function () { setOff('na'); });
+  }
+  function initOffline() {
+    if (!('serviceWorker' in navigator) || !window.caches || location.protocol === 'file:') { setOff('na'); return; }
+    try {
+      navigator.serviceWorker.register('./sw.js').then(function () {
+        return navigator.serviceWorker.ready;
+      }).then(function () { checkCache(0); }).catch(function () { setOff('na'); });
+    } catch (e) { setOff('na'); }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var g = S.game;
+    document.body.classList.toggle('night', !!g && isNight(g.phase));
+    var pk = g ? g.phase + ':' + g.round + ':' + (g.day ? g.day.attempt : 0) : 'setup';
+    if (pk !== U.pk) {
+      U.pk = pk;
+      U.sel = [];
+      killTimer();
+      window.scrollTo(0, 0);
+    }
+    renderTop();
+    if (!g) renderSetup();
+    else (R[g.phase] || R._bad)(g);
+    renderSheet();
+    renderModal();
+    paintT();
+  }
+
+  function boot() {
+    render();
+    initOffline();
+    syncWake();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
